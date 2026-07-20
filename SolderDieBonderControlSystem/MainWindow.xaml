@@ -1,0 +1,279 @@
+﻿<!--
+    主程序窗口页面
+    项目：工业软焊料固晶机上位控制系统
+    作用：系统登录成功后进入的主控主界面
+    布局结构：整体分为左、中、右三大区域
+    左侧：功能快捷操作按钮区
+    中间：分页标签页，实现不同功能切换
+    右侧：实时数据显示看板
+-->
+<!--主窗口根标签，定义窗口基础属性-->
+<Window x:Class="SolderDieBonderControlSystem.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="工业软焊料固晶机上位控制系统 V3.0"
+        WindowState="Maximized"
+        WindowStartupLocation="CenterScreen">
+
+	<!--最外层网格布局，用来划分页面左右三大板块-->
+	<Grid>
+		<!--定义三列布局宽度：左列固定230，中间自动填充，右列固定320-->
+		<Grid.ColumnDefinitions>
+			<ColumnDefinition Width="230"/>
+			<ColumnDefinition Width="*"/>
+			<ColumnDefinition Width="320"/>
+		</Grid.ColumnDefinitions>
+
+		<!-- ========== 页面左侧：主控快捷操作栏 ========== -->
+		<!--堆叠面板，垂直排列所有按钮，设置深色背景区分区域-->
+		<StackPanel Background="#2c3e50" Margin="10">
+			<!--区域标题文字-->
+			<TextBlock Foreground="White" FontSize="16" Text="主控操作区"
+                       HorizontalAlignment="Center" Margin="0 10 0 15"/>
+
+			<!--退出登录按钮，点击返回登录界面-->
+			<Button Content="退出登录" Margin="5 5" Padding="6" Click="BtnLogout_Click"/>
+			<!--控制设备所有轴回归机械原点-->
+			<Button Content="整机轴回零" Margin="5 5" Padding="6" Click="BtnHomeAll_Click"/>
+			<!--绿色启动按钮，开始全自动批量生产-->
+			<Button Content="启动连续自动生产" Background="#27ae60" Foreground="White"
+                    Margin="5 5" Padding="6" Click="BtnStartAuto_Click"/>
+			<!--黄色暂停按钮，暂时停止生产可继续恢复-->
+			<Button Content="暂停自动运行" Background="#f39c12" Foreground="White"
+                    Margin="5 5" Padding="6" Click="BtnPauseAuto_Click"/>
+			<!--橙色停止按钮，结束当前自动流程-->
+			<Button Content="停止自动运行" Background="#e67e22" Foreground="White"
+                    Margin="5 5" Padding="6" Click="BtnStopAutoWork_Click"/>
+			<!--红色紧急停止，紧急情况切断所有运动-->
+			<Button Content="紧急停止" Background="#e74c3c" Foreground="White"
+                    Margin="5 5" Padding="6" Click="BtnStopAll_Click"/>
+			<!--清除设备所有报警提示-->
+			<Button Content="报警一键复位" Margin="5 5" Padding="6" Click="BtnResetAlarm_Click"/>
+
+			<!--分割线，区分上下两组按钮-->
+			<Separator Margin="10 15" Background="Gray"/>
+
+			<!--检测硬件IO端口是否正常通信-->
+			<Button Content="IO硬件自检" Margin="5 5" Padding="6" Click="BtnIoCheck_Click"/>
+			<!--清空本次生产统计数量数据-->
+			<Button Content="清空生产统计" Margin="5 5" Padding="6" Click="BtnClearData_Click"/>
+		</StackPanel>
+
+		<!-- ========== 页面中间：多功能标签页区域 ========== -->
+		<!--标签容器，放在网格第二列，实现点击切换不同功能页面-->
+		<TabControl Grid.Column="1" Margin="10">
+
+			<!--第一个标签页：设备状态总监控-->
+			<TabItem Header="设备状态总监控">
+				<StackPanel Margin="15">
+					<TextBlock FontSize="15" FontWeight="Bold" Margin="0 0 0 15">整机运行状态信息</TextBlock>
+					<!--显示设备当前整体运行状态-->
+					<TextBlock x:Name="txtDeviceState" FontSize="14" Margin="5"/>
+					<!--显示自动生产任务进度信息-->
+					<TextBlock x:Name="txtAutoTaskInfo" FontSize="14" Margin="5 10"/>
+
+					<!--生产进度展示区域-->
+					<StackPanel Margin="0 10 0 5">
+						<TextBlock FontSize="13" Margin="0 0 0 5">
+							<Run>总体进度：</Run>
+							<!--显示进度百分比数字-->
+							<Run x:Name="txtProgressValue">0 %</Run>
+							<Run>  |  预计剩余：</Run>
+							<!--显示剩余生产时间-->
+							<Run x:Name="txtRemainTime">0 秒</Run>
+						</TextBlock>
+						<!--可视化进度条-->
+						<ProgressBar x:Name="prodProgressBar" Height="20" Minimum="0" Maximum="100" Value="0"/>
+					</StackPanel>
+
+					<TextBlock FontSize="14" Margin="5">运行模式：待机/手动/自动/报警停机</TextBlock>
+					<Separator Margin="0 15"/>
+					<TextBlock FontSize="15" FontWeight="Bold">IO输入输出状态</TextBlock>
+					<!--只读复选框，用来显示硬件开关状态，不能手动勾选-->
+					<CheckBox Content="急停信号" IsEnabled="False" x:Name="chkEmerStop" Margin="5 3"/>
+					<CheckBox Content="真空吸附开启" IsEnabled="False" x:Name="chkVacuum" Margin="5 3"/>
+					<CheckBox Content="氮气保护开启" IsEnabled="False" x:Name="chkNitrogen" Margin="5 3"/>
+				</StackPanel>
+			</TabItem>
+
+			<!--第二个标签页：手动操作调试页面-->
+			<TabItem Header="手动操作">
+				<StackPanel Margin="15">
+					<TextBlock FontSize="15" FontWeight="Bold" Margin="0 0 0 10">多轴手动点动控制</TextBlock>
+					<!--左右排列运动轴控制按钮-->
+					<StackPanel Orientation="Horizontal">
+						<Button Content="X轴+" Width="70" Margin="0 0 8 0" Click="BtnXPlus_Click"/>
+						<Button Content="X轴-" Width="70" Margin="0 0 8 0" Click="BtnXMinus_Click"/>
+						<Button Content="Y轴+" Width="70" Margin="0 0 8 0" Click="BtnYPlus_Click"/>
+						<Button Content="Y轴-" Width="70" Margin="0 0 8 0" Click="BtnYMinus_Click"/>
+						<Button Content="Z轴上升" Width="80" Margin="0 0 8 0" Click="BtnZUp_Click"/>
+						<Button Content="Z轴下降" Width="80" Click="BtnZDown_Click"/>
+					</StackPanel>
+					<!--真空与氮气手动开关按钮组-->
+					<StackPanel Orientation="Horizontal" Margin="0 20 0 0">
+						<Button Content="开启真空" Margin="0 0 8 0" Click="BtnOpenVacuum_Click"/>
+						<Button Content="关闭真空" Margin="0 0 8 0" Click="BtnCloseVacuum_Click"/>
+						<Button Content="开启氮气" Margin="0 0 8 0" Click="BtnOpenN2_Click"/>
+						<Button Content="关闭氮气" Click="BtnCloseN2_Click"/>
+					</StackPanel>
+				</StackPanel>
+			</TabItem>
+
+			<!--第三个标签页：生产工艺参数设置-->
+			<TabItem Header="工艺参数设置">
+				<!--滚动容器，参数过多可以上下滑动查看-->
+				<ScrollViewer VerticalScrollBarVisibility="Auto" Margin="15">
+					<StackPanel x:Name="ParamEditPanel">
+						<TextBlock FontSize="15" FontWeight="Bold" Margin="0 0 10 15">软焊料固晶全套工艺参数</TextBlock>
+						<!--网格布局整齐排列所有参数输入框-->
+						<Grid Margin="0 0 0 15">
+							<Grid.ColumnDefinitions>
+								<ColumnDefinition Width="160"/>
+								<ColumnDefinition Width="120"/>
+							</Grid.ColumnDefinitions>
+							<Grid.RowDefinitions>
+								<RowDefinition Height="Auto"/>
+								<RowDefinition Height="Auto"/>
+								<RowDefinition Height="Auto"/>
+								<RowDefinition Height="Auto"/>
+								<RowDefinition Height="Auto"/>
+								<RowDefinition Height="Auto"/>
+								<RowDefinition Height="Auto"/>
+								<RowDefinition Height="Auto"/>
+							</Grid.RowDefinitions>
+							<!--各项生产工艺参数输入框-->
+							<TextBlock Grid.Row="0" Grid.Column="0" Margin="0 0 0 8">焊头设定温度(℃)：</TextBlock>
+							<TextBox Grid.Row="0" Grid.Column="1" x:Name="txtSetHeadTemp" Text="180"/>
+
+							<TextBlock Grid.Row="1" Grid.Column="0" Margin="0 0 0 8">工作台设定温度(℃)：</TextBlock>
+							<TextBox Grid.Row="1" Grid.Column="1" x:Name="txtSetStageTemp" Text="60"/>
+
+							<TextBlock Grid.Row="2" Grid.Column="0" Margin="0 0 0 8">固晶设定压力(N)：</TextBlock>
+							<TextBox Grid.Row="2" Grid.Column="1" x:Name="txtSetBondPress" Text="25"/>
+
+							<TextBlock Grid.Row="3" Grid.Column="0" Margin="0 0 0 8">保压时间(ms)：</TextBlock>
+							<TextBox Grid.Row="3" Grid.Column="1" x:Name="txtSetHoldTime" Text="800"/>
+
+							<TextBlock Grid.Row="4" Grid.Column="0" Margin="0 0 0 8">画锡速度(mm/s)：</TextBlock>
+							<TextBox Grid.Row="4" Grid.Column="1" x:Name="txtSetSolderSpeed" Text="18"/>
+
+							<TextBlock Grid.Row="5" Grid.Column="0" Margin="0 0 0 8">锡膏用量系数：</TextBlock>
+							<TextBox Grid.Row="5" Grid.Column="1" x:Name="txtSetSolderVol" Text="0.03"/>
+
+							<TextBlock Grid.Row="6" Grid.Column="0" Margin="0 0 0 8">氮气流量(L/min)：</TextBlock>
+							<TextBox Grid.Row="6" Grid.Column="1" x:Name="txtSetN2Flow" Text="12.5"/>
+
+							<TextBlock Grid.Row="7" Grid.Column="0">目标生产数量：</TextBlock>
+							<TextBox Grid.Row="7" Grid.Column="1" x:Name="txtTargetNum" Text="100"/>
+						</Grid>
+						<!--参数操作功能按钮-->
+						<StackPanel Orientation="Horizontal">
+							<Button x:Name="BtnSaveRecipe" Content="保存为新配方" Margin="0 0 15 0" Click="BtnSaveNewRecipe_Click"/>
+							<Button x:Name="BtnLoadRecipe" Content="加载默认配方" Margin="0 0 15 0" Click="BtnLoadRecipe_Click"/>
+							<Button x:Name="BtnApplyParam" Content="应用当前参数" Click="BtnApplyParam_Click"/>
+						</StackPanel>
+					</StackPanel>
+				</ScrollViewer>
+			</TabItem>
+
+			<!--第四个标签页：工业视觉相机控制系统-->
+			<TabItem Header="视觉图像系统">
+				<StackPanel Margin="15">
+					<TextBlock FontSize="15" FontWeight="Bold" Margin="0 0 10 15">工业相机视觉控制</TextBlock>
+					<StackPanel Orientation="Horizontal">
+						<Button Content="连接工业相机" Margin="0 0 10 0" Click="BtnConnectCam_Click"/>
+						<Button Content="断开相机" Margin="0 0 10 0" Click="BtnDisConnectCam_Click"/>
+						<Button Content="开启实时预览" Margin="0 0 10 0" Click="BtnStartLive_Click"/>
+						<Button Content="抓拍单张图像" Click="BtnGrabImg_Click"/>
+					</StackPanel>
+					<!--相机曝光参数设置区域-->
+					<StackPanel Orientation="Horizontal" Margin="0 15 0 0">
+						<TextBlock Text="曝光值："/>
+						<TextBox x:Name="txtExposureSet" Text="1200" Width="80" Margin="5 0"/>
+						<Button Content="设置曝光" Margin="5 0 0 0" Click="BtnSetExp_Click"/>
+					</StackPanel>
+					<Separator Margin="0 15"/>
+					<!--视觉标定与定位功能按钮-->
+					<StackPanel Orientation="Horizontal">
+						<Button Content="手眼标定" Margin="0 0 10 0" Click="BtnHandEyeCal_Click"/>
+						<Button Content="模板匹配定位" Margin="0 0 10 0" Click="BtnTemplateMatch_Click"/>
+						<Button Content="像素机械坐标校准" Click="BtnPixelCal_Click"/>
+					</StackPanel>
+					<!--相机画面预览空白区域，后期绑定图像显示-->
+					<Border BorderBrush="Gray" BorderThickness="1" Margin="0 20 0 0" Width="600" Height="320">
+						<TextBlock Text="相机图像预览区域" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+					</Border>
+				</StackPanel>
+			</TabItem>
+
+			<!--第五个标签页：系统运行日志查看-->
+			<TabItem Header="系统综合日志">
+				<StackPanel Margin="15">
+					<!--一键清空所有日志记录-->
+					<Button Content="清空日志" Width="100" HorizontalAlignment="Left" Click="BtnClearSysLog_Click"/>
+					<!--列表框，用来滚动显示所有操作日志、报警日志-->
+					<ListBox x:Name="lstSystemLog" Height="420" Margin="0 10"/>
+				</StackPanel>
+			</TabItem>
+
+			<!--第六个标签页：生产数据统计与报表导出-->
+			<TabItem Header="生产数据报表">
+				<StackPanel Margin="15">
+					<!--时间筛选查询区域-->
+					<StackPanel Orientation="Horizontal">
+						<TextBlock Text="起始日期：" VerticalAlignment="Center"/>
+						<DatePicker x:Name="dpStart" Width="130"/>
+						<TextBlock Text="结束日期：" VerticalAlignment="Center" Margin="10 0 0 0"/>
+						<DatePicker x:Name="dpEnd" Width="130"/>
+						<Button Content="查询数据" Margin="10 0" Click="BtnQueryRecord_Click"/>
+						<Button Content="导出报表" Click="BtnExportReport_Click"/>
+					</StackPanel>
+					<!--展示查询出来的历史生产记录-->
+					<ListBox x:Name="lstProductionData" Height="400" Margin="0 10"/>
+				</StackPanel>
+			</TabItem>
+
+			<!--第七个标签页：硬件通信方式说明页面-->
+			<TabItem Header="系统通信设置">
+				<StackPanel Margin="15">
+					<TextBlock FontSize="15" FontWeight="Bold">外设通信配置</TextBlock>
+					<TextBlock Margin="5">运动卡：EtherCAT总线通信</TextBlock>
+					<TextBlock Margin="5">IO模块：Modbus RTU/TCP</TextBlock>
+					<TextBlock Margin="5">视觉相机：GigE/USB3 Vision</TextBlock>
+					<TextBlock Margin="5">上位MES：SECS/GEM预留接口</TextBlock>
+				</StackPanel>
+			</TabItem>
+		</TabControl>
+
+		<!-- ========== 页面右侧：实时数据显示看板 ========== -->
+		<!--放置在网格第三列，浅色背景方便查看数据-->
+		<Grid Grid.Column="2" Margin="10" Background="#f5f5f5">
+			<StackPanel Margin="15">
+				<TextBlock FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" Margin="0 0 0 20">实时运行数据看板</TextBlock>
+				<!--实时显示三轴当前物理位置坐标-->
+				<TextBlock FontSize="13" Margin="6" x:Name="txtAxisPos">轴坐标：X=0.00mm  Y=0.00mm  Z=35.00mm</TextBlock>
+				<!--实时采集设备温度数据-->
+				<TextBlock FontSize="13" Margin="6" x:Name="txtTemp">实时温度：焊头175.0℃  工作台58.0℃</TextBlock>
+				<!--实时固晶压力数值-->
+				<TextBlock FontSize="13" Margin="6" x:Name="txtPressure">实时压力：0.0 N</TextBlock>
+				<!--真空吸附负压数值-->
+				<TextBlock FontSize="13" Margin="6" x:Name="txtVacuum">真空压力：0.0 KPa</TextBlock>
+				<!--氮气实时流动流量-->
+				<TextBlock FontSize="13" Margin="6" x:Name="txtNitrogen">氮气流量：0.0 L/min</TextBlock>
+
+				<Separator Margin="0 15"/>
+				<!--生产统计类数据-->
+				<TextBlock FontSize="13" Margin="6" x:Name="txtTotalCount">总产量：0 PCS</TextBlock>
+				<TextBlock FontSize="13" Margin="6" x:Name="txtGoodCount">良品数：0 PCS</TextBlock>
+				<TextBlock FontSize="13" Margin="6" x:Name="txtNgCount">不良数：0 PCS</TextBlock>
+				<TextBlock FontSize="13" Margin="6" x:Name="txtYield">实时良率：0.00 %</TextBlock>
+				<!--每小时生产产能统计-->
+				<TextBlock FontSize="13" Margin="6" x:Name="txtUph">实时UPH产能：1200 PCS/H</TextBlock>
+
+				<Separator Margin="0 15"/>
+				<!--显示当前登录操作人员信息-->
+				<TextBlock x:Name="txtLoginUser" FontSize="13" Foreground="DarkRed">当前登录：未登录</TextBlock>
+			</StackPanel>
+		</Grid>
+	</Grid>
+</Window>

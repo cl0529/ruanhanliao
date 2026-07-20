@@ -1,0 +1,24 @@
+﻿<!--
+整个项目程序全局配置文件
+1. 控制程序启动入口、关闭规则
+2. 存放项目全局通用样式、颜色、字体等资源
+3. 不写窗口直接启动地址，改用后台事件手动打开登录页
+-->
+<!--
+x:Class 关联后台App.cs代码类
+xmlns 引入WPF标准界面命名空间
+Startup 程序启动时触发绑定的后台方法
+ShutdownMode="OnExplicitShutdown" 手动控制程序退出
+含义：只关闭某个窗口不会直接退出整个软件，必须手动调用关闭方法才彻底退出
+-->
+<Application x:Class="SolderDieBonderControlSystem.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Startup="Application_Startup"
+             ShutdownMode="OnExplicitShutdown">
+
+	<!--全局资源区域，所有窗口都能共用这里的样式、颜色、模板-->
+	<Application.Resources>
+
+	</Application.Resources>
+</Application>
